@@ -204,7 +204,7 @@ def train(model,batchsize,
                 out = torch.cat((u0, out), dim=-1)
             # pde loss and Cs loss
                 PDE_loss = PINO_loss3d(out, v, Cs_square, t_duration,flow_name)
-                Cs_loss = PINO_loss3d(cs_data, Cs_square, v, t_duration,flow_name)
+                Cs_loss = PINO_loss3d(cs_data, v, Cs_square, t_duration,flow_name)
             # loss function
                 loss = PDE_loss + cs_weight * Cs_loss
             # back propagation
