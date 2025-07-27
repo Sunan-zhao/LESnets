@@ -3,7 +3,7 @@ import torch
 import torch.nn.functional as F
 
 
-def DHIT_Spectral_SM3d(u,Cs_square=0.1, v=1/40, t_interval=1.0):
+def DHIT_Spectral_SM3d(u, v=1/40, Cs_square=0.1, t_interval=1.0):
     batchsize, nx, ny, nz, nc, nt  = u.shape
     device = u.device
     k_max = nx // 2
@@ -165,7 +165,7 @@ def DHIT_Spectral_SM3d(u,Cs_square=0.1, v=1/40, t_interval=1.0):
 
     return divergence,f_loss
 
-def TML_Spectral_SM3d(u, v=1/40, Cs=0.001, t_interval=1.0): # u:[bc, S, S, S,  3, T],v=0.002,t_interval=2.0
+def TML_Spectral_SM3d(u, v=1/40, Cs_square=0.001, t_interval=1.0): # u:[bc, S, S, S,  3, T],v=0.002,t_interval=2.0
     batchsize, nx, ny, nz, nc, nt  = u.shape
     device = u.device
     filter_size = (8*np.pi)/32
@@ -232,12 +232,12 @@ def TML_Spectral_SM3d(u, v=1/40, Cs=0.001, t_interval=1.0): # u:[bc, S, S, S,  3
     gang_s13 = (SS.real) * (s13.real)
     gang_s12 = (SS.real) * (s12.real)
     # Sub-grid scale stress
-    tau11 = (-2.0 * Cs * ((filter_size) ** 2) * gang_s11)
-    tau22 = (-2.0 * Cs * ((filter_size) ** 2) * gang_s22)
-    tau33 = (-2.0 * Cs * ((filter_size) ** 2) * gang_s33)
-    tau23 = (-2.0 * Cs * ((filter_size) ** 2) * gang_s23)
-    tau13 = (-2.0 * Cs * ((filter_size) ** 2) * gang_s13)
-    tau12 = (-2.0 * Cs * ((filter_size) ** 2) * gang_s12)
+    tau11 = (-2.0 * Cs_square * ((filter_size) ** 2) * gang_s11)
+    tau22 = (-2.0 * Cs_square * ((filter_size) ** 2) * gang_s22)
+    tau33 = (-2.0 * Cs_square * ((filter_size) ** 2) * gang_s33)
+    tau23 = (-2.0 * Cs_square * ((filter_size) ** 2) * gang_s23)
+    tau13 = (-2.0 * Cs_square * ((filter_size) ** 2) * gang_s13)
+    tau12 = (-2.0 * Cs_square * ((filter_size) ** 2) * gang_s12)
     tau11_h = torch.fft.fftn(tau11[:, :, :, :, :], dim=[1, 2, 3], norm='forward')
     tau22_h = torch.fft.fftn(tau22[:, :, :, :, :], dim=[1, 2, 3], norm='forward')
     tau33_h = torch.fft.fftn(tau33[:, :, :, :, :], dim=[1, 2, 3], norm='forward')
